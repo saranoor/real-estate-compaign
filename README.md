@@ -1,4 +1,4 @@
-\# Business Lead Generation with Apify Web Scraping and Google Sheets Storage
+# Business Lead Generation with Apify Web Scraping and Google Sheets Storage
 
 
 
@@ -6,7 +6,7 @@ An automated n8n workflow that orchestrates real estate lead extraction, multi-l
 
 
 
-\##  Overview
+##  Overview
 
 
 
@@ -14,11 +14,11 @@ This workflow acts as an automated pipeline for turning raw real estate market d
 
 
 
-\##  Workflow Architecture
+##  Workflow Architecture
 
 
 
-\### 1. Extraction \& Ingestion
+### 1. Extraction \& Ingestion
 
 \* \*\*Manual Trigger:\*\* Initiates the workflow loop.
 
@@ -30,7 +30,7 @@ This workflow acts as an automated pipeline for turning raw real estate market d
 
 
 
-\### 2. Data Filtering \& Email Validation
+### 2. Data Filtering \& Email Validation
 
 \* \*\*emails exists (IF Node):\*\* Verifies if `agentEmail` is present. If missing, it routes to `log\_error` to write an error row to Google Sheets and forces a workflow halt via a `Stop and Error` node.
 
@@ -40,7 +40,7 @@ This workflow acts as an automated pipeline for turning raw real estate market d
 
 
 
-\### 3. Execution \& Sinks
+### 3. Execution \& Sinks
 
 \* \*\*Branch True (Verified Safe):\*\* Appends details to the `rejected\_listings` sheet on the tracking Google Spreadsheet.
 
