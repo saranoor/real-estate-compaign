@@ -1,0 +1,826 @@
+{
+  "name": "Business lead generation with Apify web scraping and Google Sheets storage",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4087fd3a-82a1-4879-8485-02dc833c9c6a",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        288,
+        512
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Business Lead Generation with Apify Web Scraping and Google Sheets Storage\n",
+        "height": 864,
+        "width": 2344,
+        "color": 7
+      },
+      "id": "3f82257a-bb69-4c88-a7d7-28b4f9d5c35c",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        160,
+        160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Get Results from Apify ",
+        "height": 452,
+        "width": 584,
+        "color": 4
+      },
+      "id": "3e398d9d-542e-4aa0-a118-e5acb9da9e0f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        720,
+        416
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "=GET",
+        "url": "=https://api.apify.com/v2/datasets/{{ $('start (\\'Apify\\')').item.json.data.defaultDatasetId }}/items?token=apify_api_nFUBOQlzVeN",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "apifyApi",
+        "options": {}
+      },
+      "id": "b5e8bc74-e925-446d-bf4e-c0df78a08206",
+      "name": "Get Results (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        960,
+        512
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "apifyApi": {
+          "id": "DeBrKVbPu47llfFx",
+          "name": "Apify account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Validate emails and log rejected emails",
+        "height": 452,
+        "width": 596,
+        "color": 5
+      },
+      "id": "876b808b-d5f1-4bf3-8625-cbd77ce3af20",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1392,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Start the Apify Web Scraper Tool",
+        "height": 260,
+        "width": 460
+      },
+      "id": "ebc3ce14-524a-4da5-9a11-9489edc2ab83",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        416
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "88261489-04a1-4d6d-88ae-ab290b58aad1",
+              "leftValue": "={{ $json.dns }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "42e02530-b70e-4893-8f25-0be1bab82b27",
+              "leftValue": "={{ $json.format }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "05c798d2-1fda-4d1c-a448-aacf3c870493",
+              "leftValue": "={{ $json.disposable }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1632,
+        416
+      ],
+      "id": "021f2404-fa1f-47b3-ab19-1754ac502d44",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://disify.com/api/email/{{ $json.agentEmail }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1408,
+        416
+      ],
+      "id": "2b2b4ef8-cea3-4f58-9fa5-b61b8216a705",
+      "name": "Validate Email Address"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads/add",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"campaign_id\": \"a27e147f-2b54-4abd-b2a0-3edf352cfc95\",\n  \"skip_if_in_workspace\": false,\n  \"leads\": [\n    {\n      \"email\": \"{{ $json.agentEmail }}\",\n      \"first_name\": \"{{ $json.agent }}\",\n      \"last_name\": \"\",\n      \"custom_variables\": {\n        \"listing_address\": \"\",\n        \"price\": \"\"\n      }\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2080,
+        512
+      ],
+      "id": "d8534cc4-d76d-4152-afec-2a7756098aae",
+      "name": "Add to compaign",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ee60XQ7KuIFXNb7b",
+          "name": "Header Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "3ctLlfMf2CSsB9oG",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Activate Email Compaign",
+        "height": 256,
+        "width": 384,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        416
+      ],
+      "id": "5494e49c-771a-4d21-8b0d-00357d9d4529",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/campaigns/a27e147f-2b54-4abd-b2a0-3edf352cfc95/activate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2304,
+        512
+      ],
+      "id": "ac4f76d0-c602-4b5e-ab6a-01353adb6c31",
+      "name": "Activate Compaign",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ee60XQ7KuIFXNb7b",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1s-YZmChjizCD0qAwLjpkX6NMjs6lMDEwDAlQCSZSI-k",
+          "mode": "list",
+          "cachedResultName": "texas_real_estate_listing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1s-YZmChjizCD0qAwLjpkX6NMjs6lMDEwDAlQCSZSI-k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 850287603,
+          "mode": "list",
+          "cachedResultName": "rejected_listings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1s-YZmChjizCD0qAwLjpkX6NMjs6lMDEwDAlQCSZSI-k/edit#gid=850287603"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mlsId": "={{ $('Get Results (Apify)').item.json.mlsId }}",
+            "propertyUrl": "={{ $('Get Results (Apify)').item.json.propertyUrl }}",
+            "status": "={{ $('Get Results (Apify)').item.json.status }}",
+            "zipCode": "={{ $('Get Results (Apify)').item.json.zipCode }}",
+            "agent": "={{ $('Get Results (Apify)').item.json.agent }}",
+            "agentEmail": "={{ $('Get Results (Apify)').item.json.agentEmail }}",
+            "agentPhone": "={{ $('Get Results (Apify)').item.json.agentPhone }}"
+          },
+          "matchingColumns": [
+            "mlsId"
+          ],
+          "schema": [
+            {
+              "id": "mlsId",
+              "displayName": "mlsId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "propertyUrl",
+              "displayName": "propertyUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "zipCode",
+              "displayName": "zipCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent",
+              "displayName": "agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agentEmail",
+              "displayName": "agentEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agentPhone",
+              "displayName": "agentPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1856,
+        320
+      ],
+      "id": "c5c04515-1ebf-4a48-bfde-93f23c3f380f",
+      "name": "add listings",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QPXDzJ7RHz0RYzsX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1s-YZmChjizCD0qAwLjpkX6NMjs6lMDEwDAlQCSZSI-k",
+          "mode": "list",
+          "cachedResultName": "texas_real_estate_listing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1s-YZmChjizCD0qAwLjpkX6NMjs6lMDEwDAlQCSZSI-k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1s-YZmChjizCD0qAwLjpkX6NMjs6lMDEwDAlQCSZSI-k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "mlsId": "={{ $('Get Results (Apify)').item.json.mlsId }}",
+            "propertyUrl": "={{ $('Get Results (Apify)').item.json.propertyUrl }}",
+            "status": "={{ $('Get Results (Apify)').item.json.status }}",
+            "zipCode": "={{ $('Get Results (Apify)').item.json.zipCode }}",
+            "agent": "={{ $('Get Results (Apify)').item.json.agent }}",
+            "agentEmail": "={{ $('Get Results (Apify)').item.json.agentEmail }}",
+            "agentPhone": "={{ $('Get Results (Apify)').item.json.agentPhone }}"
+          },
+          "matchingColumns": [
+            "mlsId"
+          ],
+          "schema": [
+            {
+              "id": "mlsId",
+              "displayName": "mlsId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "propertyUrl",
+              "displayName": "propertyUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "zipCode",
+              "displayName": "zipCode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent",
+              "displayName": "agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agentEmail",
+              "displayName": "agentEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agentPhone",
+              "displayName": "agentPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "7a0ebea8-f584-4d8e-b798-4a82adb7b39e",
+      "name": "add unverified listings",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1856,
+        512
+      ],
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QPXDzJ7RHz0RYzsX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "2a869b44-e5e8-4bab-922d-fc1153248d2a",
+      "name": "Wait for all results",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        736,
+        512
+      ],
+      "webhookId": "655bb8eb-9b65-4028-ae5b-0a45d87cab21",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "387302c0-0cbc-4483-9c20-900abd4be37a",
+              "leftValue": "={{ $json.agentEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1184,
+        432
+      ],
+      "id": "6aeef616-e38b-4c67-9167-c56f319a87bc",
+      "name": "emails exists"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1jE1VXoU5_gfhSUb9VqyZbxKi0Tue9rF3bBxJ-iVFlbU",
+          "mode": "list",
+          "cachedResultName": "logs_real_estate_automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jE1VXoU5_gfhSUb9VqyZbxKi0Tue9rF3bBxJ-iVFlbU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "logs_sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jE1VXoU5_gfhSUb9VqyZbxKi0Tue9rF3bBxJ-iVFlbU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "error": "=An error occured! Agent email not found  {{ $json.agentEmail }}"
+          },
+          "matchingColumns": [
+            "error"
+          ],
+          "schema": [
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1408,
+        576
+      ],
+      "id": "0bbedbe7-af8f-41e7-b1d4-b1185c61286f",
+      "name": "log_error",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QPXDzJ7RHz0RYzsX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1jE1VXoU5_gfhSUb9VqyZbxKi0Tue9rF3bBxJ-iVFlbU",
+          "mode": "list",
+          "cachedResultName": "logs_real_estate_automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jE1VXoU5_gfhSUb9VqyZbxKi0Tue9rF3bBxJ-iVFlbU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "logs_sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jE1VXoU5_gfhSUb9VqyZbxKi0Tue9rF3bBxJ-iVFlbU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "error": "=An error occured while getting data from Apify:  {{ $json.error }}{{ $json.error.message }}{{ $json.error.timestamp }}{{ $json.error.description }}"
+          },
+          "matchingColumns": [
+            "error"
+          ],
+          "schema": [
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        672
+      ],
+      "id": "42aeba8b-1d99-4b99-9c4a-bd4c339e8d04",
+      "name": "log error",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QPXDzJ7RHz0RYzsX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/jp_ishac~us-real-estate-listings-scraper/runs?token=apify_api_nFU",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "apifyApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"location\": \"Austin, TX\",\n    \"listingType\": \"for_sale\",\n    \"priceMin\": 500000,\n    \"priceMax\": 8000000,\n    \"bedsMin\": 3,\n    \"sqftMin\": 1500,\n    \"limit\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        496,
+        512
+      ],
+      "id": "ee5a4a42-5bef-4da7-b717-76d8b82583ed",
+      "name": "start ('Apify')",
+      "credentials": {
+        "apifyApi": {
+          "id": "DeBrKVbPu47llfFx",
+          "name": "Apify account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Results (Apify)": {
+      "main": [
+        [
+          {
+            "node": "emails exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "start ('Apify')",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "add listings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "add unverified listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Email Address": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to compaign": {
+      "main": [
+        [
+          {
+            "node": "Activate Compaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add listings": {
+      "main": [
+        []
+      ]
+    },
+    "add unverified listings": {
+      "main": [
+        [
+          {
+            "node": "Add to compaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for all results": {
+      "main": [
+        [
+          {
+            "node": "Get Results (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "emails exists": {
+      "main": [
+        [
+          {
+            "node": "Validate Email Address",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "log_error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "start ('Apify')": {
+      "main": [
+        [
+          {
+            "node": "Wait for all results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "905e7a2f-3c73-474a-b327-ea6ac1b1e14e",
+  "meta": {
+    "templateId": "5555",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "664143e8ec4e6d71266feedd65fae88ca623389bd041c82087b1fba4900514e9"
+  },
+  "id": "aPV9a1zymeEraLTb",
+  "tags": []
+}
